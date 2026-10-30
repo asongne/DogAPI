@@ -1,4 +1,4 @@
-# Dog API
+# DogAPI
 
 A Django REST Framework API for managing dog breeds and dogs.
 
