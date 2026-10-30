@@ -1,0 +1,41 @@
+
+services:
+
+  app:
+    build: .
+    container_name: dogapi_app
+    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    environment:
+      DB_NAME: dogdb
+      DB_USER: doguser
+      DB_PASSWORD: dogpassword
+      DB_HOST: db
+      DB_PORT: 5432
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16
+    container_name: dogapi_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: dogdb
+      POSTGRES_USER: doguser
+      POSTGRES_PASSWORD: dogpassword
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U doguser -d dogdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
